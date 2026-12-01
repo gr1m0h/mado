@@ -1,6 +1,6 @@
-# mdv Functionality Check
+# mado Functionality Check
 
-This is a sample for verifying mdv rendering.
+This is a sample for verifying mado rendering.
 
 ## Mermaid
 
@@ -38,7 +38,7 @@ resource "aws_s3_bucket" "example" {
 FROM golang:1.25 AS build
 WORKDIR /src
 COPY . .
-RUN go build -o /mdv .
+RUN go build -o /mado .
 ```
 
 ```wat

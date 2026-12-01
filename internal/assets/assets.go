@@ -1,5 +1,5 @@
 // Package assets embeds the static browser assets (CSS, JS, mermaid, favicon)
-// so mdv ships as a single binary with no runtime network access (spec §8.3).
+// so mado ships as a single binary with no runtime network access (spec §8.3).
 package assets
 
 import (
@@ -25,9 +25,9 @@ func init() {
 // is not part of the allow-listed set.
 func ContentType(name string) string {
 	switch name {
-	case "mdv.css", "chroma-light.css", "chroma-dark.css":
+	case "mado.css", "chroma-light.css", "chroma-dark.css":
 		return "text/css; charset=utf-8"
-	case "mdv.js", "mermaid.min.js":
+	case "mado.js", "mermaid.min.js":
 		return "text/javascript; charset=utf-8"
 	case "favicon.svg":
 		return "image/svg+xml"

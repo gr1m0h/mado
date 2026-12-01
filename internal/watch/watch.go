@@ -1,7 +1,7 @@
 // Package watch reports changes to a single target file. It watches the parent
 // directory (not the file itself) so it survives editors that save via
 // write-temp-then-rename, and falls back to stat polling when fsnotify is
-// unavailable or MDV_WATCH=poll is set. See spec §7.2.
+// unavailable or MADO_WATCH=poll is set. See spec §7.2.
 package watch
 
 import (

@@ -1,4 +1,4 @@
-module github.com/gr1m0h/mdv
+module github.com/gr1m0h/mado
 
 go 1.27.4
 

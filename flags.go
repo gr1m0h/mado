@@ -13,26 +13,26 @@ import (
 // library is needed (spec §3.3).
 func parseArgs(args []string, stderr io.Writer) (opts options, help, ver bool, err error) {
 	envPort := defaultPort
-	if v := os.Getenv("MDV_PORT"); v != "" {
+	if v := os.Getenv("MADO_PORT"); v != "" {
 		if n, e := strconv.Atoi(v); e == nil {
 			envPort = n
 		}
 	}
 	envHost := defaultHost
-	if v := os.Getenv("MDV_HOST"); v != "" {
+	if v := os.Getenv("MADO_HOST"); v != "" {
 		envHost = v
 	}
 	envTheme := defaultTheme
-	if v := os.Getenv("MDV_THEME"); v != "" {
+	if v := os.Getenv("MADO_THEME"); v != "" {
 		envTheme = v
 	}
 	envWatch := defaultWatch
-	if v := os.Getenv("MDV_WATCH"); v != "" {
+	if v := os.Getenv("MADO_WATCH"); v != "" {
 		envWatch = v
 	}
-	envCSS := os.Getenv("MDV_CSS")
+	envCSS := os.Getenv("MADO_CSS")
 
-	fs := flag.NewFlagSet("mdv", flag.ContinueOnError)
+	fs := flag.NewFlagSet("mado", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() { printUsage(stderr) }
 
@@ -104,12 +104,12 @@ func parseArgs(args []string, stderr io.Writer) (opts options, help, ver bool, e
 }
 
 func printUsage(w io.Writer) {
-	fmt.Fprint(w, `mdv — render Markdown in the browser
+	fmt.Fprint(w, `mado — render Markdown in the browser
 
 Usage:
-  mdv [OPTIONS] [PATH]      start a server for PATH (foreground)
-  mdv stop [--port N|--all] stop background server(s)
-  mdv ls                    list background servers
+  mado [OPTIONS] [PATH]      start a server for PATH (foreground)
+  mado stop [--port N|--all] stop background server(s)
+  mado ls                    list background servers
 
 Arguments:
   PATH            .md file or directory (default ".")
@@ -118,7 +118,7 @@ Options:
   -p, --port int  listen port (default 4649; +1 up to 20 times if busy)
       --host str  bind address (default "127.0.0.1")
   -t, --theme str color theme: auto|light|dark (default "auto")
-  -c, --css str   path to a custom CSS file (else auto-loads .mdv.css in root)
+  -c, --css str   path to a custom CSS file (else auto-loads .mado.css in root)
   -d, --daemon    run in the background and return to the shell
   -n, --no-open   do not open the browser
   -q, --quiet     suppress access logs
@@ -126,8 +126,8 @@ Options:
   -V, --version   show version and exit
 
 Custom CSS:
-  Loaded after the built-in styles, so your rules win. mdv looks for a
-  custom stylesheet in this order: --css/-c, MDV_CSS, then .mdv.css in the
+  Loaded after the built-in styles, so your rules win. mado looks for a
+  custom stylesheet in this order: --css/-c, MADO_CSS, then .mado.css in the
   served root directory. Target .markdown-body for document content, and
   scope to [data-theme="dark"] / [data-theme="light"] for per-theme rules.
 
@@ -137,7 +137,7 @@ Theme:
   OS setting until you pick one.
 
 Environment:
-  MDV_PORT, MDV_HOST, MDV_BROWSER, MDV_WATCH (fsnotify|poll),
-  MDV_THEME (auto|light|dark), MDV_CSS, MDV_STATE_DIR
+  MADO_PORT, MADO_HOST, MADO_BROWSER, MADO_WATCH (fsnotify|poll),
+  MADO_THEME (auto|light|dark), MADO_CSS, MADO_STATE_DIR
 `)
 }

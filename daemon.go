@@ -16,10 +16,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/gr1m0h/mdv/internal/browser"
+	"github.com/gr1m0h/mado/internal/browser"
 )
 
-// instance is a running background mdv server, tracked in the state directory.
+// instance is a running background mado server, tracked in the state directory.
 type instance struct {
 	PID  int    `json:"pid"`
 	Host string `json:"host"`
@@ -30,14 +30,14 @@ type instance struct {
 
 // stateDir returns the directory where background-instance records live.
 func stateDir() (string, error) {
-	if d := os.Getenv("MDV_STATE_DIR"); d != "" {
+	if d := os.Getenv("MADO_STATE_DIR"); d != "" {
 		return d, os.MkdirAll(d, 0o755)
 	}
 	base, err := os.UserCacheDir()
 	if err != nil {
 		return "", err
 	}
-	dir := filepath.Join(base, "mdv")
+	dir := filepath.Join(base, "mado")
 	return dir, os.MkdirAll(dir, 0o755)
 }
 
@@ -114,17 +114,17 @@ func detachSysProcAttr() *syscall.SysProcAttr {
 }
 
 // inheritedListener reconstructs the listener passed by the parent via the
-// MDV_LISTEN_FD file descriptor, if present.
+// MADO_LISTEN_FD file descriptor, if present.
 func inheritedListener() (net.Listener, bool, error) {
-	fd := os.Getenv("MDV_LISTEN_FD")
+	fd := os.Getenv("MADO_LISTEN_FD")
 	if fd == "" {
 		return nil, false, nil
 	}
 	n, err := strconv.Atoi(fd)
 	if err != nil {
-		return nil, true, fmt.Errorf("invalid MDV_LISTEN_FD %q: %w", fd, err)
+		return nil, true, fmt.Errorf("invalid MADO_LISTEN_FD %q: %w", fd, err)
 	}
-	f := os.NewFile(uintptr(n), "mdv-listener")
+	f := os.NewFile(uintptr(n), "mado-listener")
 	l, err := net.FileListener(f)
 	if err != nil {
 		return nil, true, err
@@ -135,7 +135,7 @@ func inheritedListener() (net.Listener, bool, error) {
 // registerDaemonInstance, when running as a background child, returns a cleanup
 // that removes this instance's record on graceful shutdown.
 func registerDaemonInstance(root, host string, port int, url string) func() {
-	if os.Getenv("MDV_DAEMON") != "1" {
+	if os.Getenv("MADO_DAEMON") != "1" {
 		return func() {}
 	}
 	return func() { removeInstance(port) }
@@ -158,24 +158,24 @@ func daemonChildArgs(opts options, port int) []string {
 	return append(args, opts.path)
 }
 
-// spawnDaemon binds the listener, re-execs mdv detached with the listener fd
+// spawnDaemon binds the listener, re-execs mado detached with the listener fd
 // passed through, records the instance, and returns immediately.
 func spawnDaemon(opts options, root, openPath string, stdout, stderr io.Writer) int {
 	l, port, err := listen(opts.host, opts.port)
 	if err != nil {
-		fmt.Fprintf(stderr, "mdv: %v\n", err)
+		fmt.Fprintf(stderr, "mado: %v\n", err)
 		return 1
 	}
 	tcp, ok := l.(*net.TCPListener)
 	if !ok {
 		l.Close()
-		fmt.Fprintf(stderr, "mdv: unexpected listener type %T\n", l)
+		fmt.Fprintf(stderr, "mado: unexpected listener type %T\n", l)
 		return 1
 	}
 	lf, err := tcp.File()
 	if err != nil {
 		tcp.Close()
-		fmt.Fprintf(stderr, "mdv: %v\n", err)
+		fmt.Fprintf(stderr, "mado: %v\n", err)
 		return 1
 	}
 	defer lf.Close()
@@ -183,23 +183,23 @@ func spawnDaemon(opts options, root, openPath string, stdout, stderr io.Writer) 
 
 	exe, err := os.Executable()
 	if err != nil {
-		fmt.Fprintf(stderr, "mdv: %v\n", err)
+		fmt.Fprintf(stderr, "mado: %v\n", err)
 		return 1
 	}
 	dir, err := stateDir()
 	if err != nil {
-		fmt.Fprintf(stderr, "mdv: %v\n", err)
+		fmt.Fprintf(stderr, "mado: %v\n", err)
 		return 1
 	}
 	logf, err := os.OpenFile(logPath(dir, port), os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o644)
 	if err != nil {
-		fmt.Fprintf(stderr, "mdv: %v\n", err)
+		fmt.Fprintf(stderr, "mado: %v\n", err)
 		return 1
 	}
 	defer logf.Close()
 
 	cmd := exec.Command(exe, daemonChildArgs(opts, port)...)
-	cmd.Env = append(os.Environ(), "MDV_DAEMON=1", "MDV_LISTEN_FD=3")
+	cmd.Env = append(os.Environ(), "MADO_DAEMON=1", "MADO_LISTEN_FD=3")
 	cmd.ExtraFiles = []*os.File{lf}
 	cmd.Stdin = nil
 	cmd.Stdout = logf
@@ -207,29 +207,29 @@ func spawnDaemon(opts options, root, openPath string, stdout, stderr io.Writer) 
 	cmd.SysProcAttr = detachSysProcAttr()
 
 	if err := cmd.Start(); err != nil {
-		fmt.Fprintf(stderr, "mdv: %v\n", err)
+		fmt.Fprintf(stderr, "mado: %v\n", err)
 		return 1
 	}
 
 	url := fmt.Sprintf("http://%s:%d%s", opts.host, port, openPath)
 	if err := writeInstance(instance{PID: cmd.Process.Pid, Host: opts.host, Port: port, Root: root, URL: url}); err != nil {
-		fmt.Fprintf(stderr, "mdv: warning: could not record instance: %v\n", err)
+		fmt.Fprintf(stderr, "mado: warning: could not record instance: %v\n", err)
 	}
 
 	if !opts.noOpen {
 		_ = browser.Open(url)
 	}
 
-	fmt.Fprintf(stdout, "mdv: serving %s\n", root)
-	fmt.Fprintf(stdout, "mdv: %s (pid %d)\n", url, cmd.Process.Pid)
-	fmt.Fprintf(stdout, "mdv: logs at %s\n", logPath(dir, port))
-	fmt.Fprintf(stdout, "mdv: stop with `mdv stop --port %d` (or `mdv stop`)\n", port)
+	fmt.Fprintf(stdout, "mado: serving %s\n", root)
+	fmt.Fprintf(stdout, "mado: %s (pid %d)\n", url, cmd.Process.Pid)
+	fmt.Fprintf(stdout, "mado: logs at %s\n", logPath(dir, port))
+	fmt.Fprintf(stdout, "mado: stop with `mado stop --port %d` (or `mado stop`)\n", port)
 	return 0
 }
 
 // cmdStop stops one or more background servers.
 func cmdStop(args []string, stdout, stderr io.Writer) int {
-	fs := flag.NewFlagSet("mdv stop", flag.ContinueOnError)
+	fs := flag.NewFlagSet("mado stop", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	var port int
 	var all bool
@@ -241,11 +241,11 @@ func cmdStop(args []string, stdout, stderr io.Writer) int {
 
 	instances, err := listInstances()
 	if err != nil {
-		fmt.Fprintf(stderr, "mdv: %v\n", err)
+		fmt.Fprintf(stderr, "mado: %v\n", err)
 		return 1
 	}
 	if len(instances) == 0 {
-		fmt.Fprintln(stderr, "mdv: no running mdv servers")
+		fmt.Fprintln(stderr, "mado: no running mado servers")
 		return 0
 	}
 
@@ -260,20 +260,20 @@ func cmdStop(args []string, stdout, stderr io.Writer) int {
 			}
 		}
 		if len(targets) == 0 {
-			fmt.Fprintf(stderr, "mdv: no mdv server on port %d\n", port)
+			fmt.Fprintf(stderr, "mado: no mado server on port %d\n", port)
 			return 1
 		}
 	case len(instances) == 1:
 		targets = instances
 	default:
-		fmt.Fprintln(stderr, "mdv: multiple servers running; pass --port N or --all:")
+		fmt.Fprintln(stderr, "mado: multiple servers running; pass --port N or --all:")
 		printInstances(stderr, instances)
 		return 1
 	}
 
 	for _, in := range targets {
 		stopInstance(in)
-		fmt.Fprintf(stdout, "mdv: stopped %s (pid %d)\n", in.URL, in.PID)
+		fmt.Fprintf(stdout, "mado: stopped %s (pid %d)\n", in.URL, in.PID)
 	}
 	return 0
 }
@@ -282,11 +282,11 @@ func cmdStop(args []string, stdout, stderr io.Writer) int {
 func cmdList(stdout, stderr io.Writer) int {
 	instances, err := listInstances()
 	if err != nil {
-		fmt.Fprintf(stderr, "mdv: %v\n", err)
+		fmt.Fprintf(stderr, "mado: %v\n", err)
 		return 1
 	}
 	if len(instances) == 0 {
-		fmt.Fprintln(stdout, "no running mdv servers")
+		fmt.Fprintln(stdout, "no running mado servers")
 		return 0
 	}
 	printInstances(stdout, instances)

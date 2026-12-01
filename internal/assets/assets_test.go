@@ -14,7 +14,7 @@ var externalURL = regexp.MustCompile(`https?://`)
 // the generated chroma CSS are excluded: mermaid embeds SVG namespace URIs
 // (e.g. http://www.w3.org/2000/svg) that are identifiers, not network fetches.
 func TestFirstPartyAssetsHaveNoExternalURLs(t *testing.T) {
-	firstParty := map[string]bool{"mdv.js": true, "mdv.css": true}
+	firstParty := map[string]bool{"mado.js": true, "mado.css": true}
 	err := fs.WalkDir(FS, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !firstParty[path] {
 			return err
@@ -37,7 +37,7 @@ func TestFirstPartyAssetsHaveNoExternalURLs(t *testing.T) {
 // ContentType allow-lists asset names; anything else (traversal, unknown) is
 // rejected so handleAsset returns 404.
 func TestContentTypeAllowList(t *testing.T) {
-	for _, name := range []string{"mdv.css", "mdv.js", "mermaid.min.js", "favicon.svg", "chroma-light.css"} {
+	for _, name := range []string{"mado.css", "mado.js", "mermaid.min.js", "favicon.svg", "chroma-light.css"} {
 		if ContentType(name) == "" {
 			t.Errorf("expected content-type for %q", name)
 		}

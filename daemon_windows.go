@@ -19,16 +19,16 @@ func registerDaemonInstance(root, host string, port int, url string) func() {
 }
 
 func spawnDaemon(opts options, root, openPath string, stdout, stderr io.Writer) int {
-	fmt.Fprintln(stderr, "mdv: --daemon is not supported on Windows yet; run in the foreground instead")
+	fmt.Fprintln(stderr, "mado: --daemon is not supported on Windows yet; run in the foreground instead")
 	return 1
 }
 
 func cmdStop(args []string, stdout, stderr io.Writer) int {
-	fmt.Fprintln(stderr, "mdv: `mdv stop` is not supported on Windows yet")
+	fmt.Fprintln(stderr, "mado: `mado stop` is not supported on Windows yet")
 	return 1
 }
 
 func cmdList(stdout, stderr io.Writer) int {
-	fmt.Fprintln(stderr, "mdv: `mdv ls` is not supported on Windows yet")
+	fmt.Fprintln(stderr, "mado: `mado ls` is not supported on Windows yet")
 	return 1
 }

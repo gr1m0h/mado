@@ -8,7 +8,7 @@ import (
 
 func TestHostBoundary(t *testing.T) {
 	s, _ := newTestServer(t)
-	for _, path := range []string{"/", "/README.md", "/__mdv/fragment?path=README.md", "/__mdv/events?path=README.md", "/__mdv/custom.css", "/__mdv/assets/mdv.js", "/image.png"} {
+	for _, path := range []string{"/", "/README.md", "/__mado/fragment?path=README.md", "/__mado/events?path=README.md", "/__mado/custom.css", "/__mado/assets/mado.js", "/image.png"} {
 		req := httptest.NewRequest("GET", path, nil)
 		req.Host = "attacker.example:4649"
 		rec := httptest.NewRecorder()

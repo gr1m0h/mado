@@ -56,7 +56,7 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Content-Security-Policy", contentSecurityPolicy)
 	if err := indexTmpl.Execute(w, data); err != nil {
-		s.logger.Printf("mdv: render index: %v", err)
+		s.logger.Printf("mado: render index: %v", err)
 	}
 }
 
@@ -66,13 +66,13 @@ const indexHTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.Root}}</title>
-<link rel="icon" href="/__mdv/assets/favicon.svg">
-<link rel="stylesheet" href="/__mdv/assets/mdv.css">
-{{if .CustomCSS}}<link rel="stylesheet" href="/__mdv/custom.css">
+<link rel="icon" href="/__mado/assets/favicon.svg">
+<link rel="stylesheet" href="/__mado/assets/mado.css">
+{{if .CustomCSS}}<link rel="stylesheet" href="/__mado/custom.css">
 {{end}}</head>
 <body data-theme="{{.Theme}}">
-<button class="mdv-theme-toggle" id="theme-toggle" type="button" aria-label="テーマ切り替え" title="テーマ切り替え"></button>
-<div class="mdv-index">
+<button class="mado-theme-toggle" id="theme-toggle" type="button" aria-label="テーマ切り替え" title="テーマ切り替え"></button>
+<div class="mado-index">
 <h1>{{.Root}}</h1>
 {{if .Entries}}
 <ul>
@@ -82,7 +82,7 @@ const indexHTML = `<!doctype html>
 <p>No Markdown files found.</p>
 {{end}}
 </div>
-<script src="/__mdv/assets/mdv.js"></script>
+<script src="/__mado/assets/mado.js"></script>
 </body>
 </html>
 `
