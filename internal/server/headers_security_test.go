@@ -7,7 +7,7 @@ import (
 
 func TestResponseSecurityHeaders(t *testing.T) {
 	s, _ := newTestServer(t)
-	for _, target := range []string{"/", "/README.md", "/image.png", "/__mdv/fragment?path=README.md", "/missing.md"} {
+	for _, target := range []string{"/", "/README.md", "/image.png", "/__mado/fragment?path=README.md", "/missing.md"} {
 		rec := do(s, "GET", target)
 		if rec.Header().Get("X-Content-Type-Options") != "nosniff" {
 			t.Errorf("%s lacks nosniff", target)

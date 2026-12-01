@@ -110,7 +110,7 @@ func TestInRootSymlinksStillWork(t *testing.T) {
 	if err := os.Symlink(filepath.Join(root, "README.md"), filepath.Join(root, "linked.md")); err != nil {
 		t.Fatal(err)
 	}
-	for _, target := range []string{"/alias/note.md", "/linked.md", "/__mdv/fragment?path=alias/note.md", "/__mdv/fragment?path=linked.md"} {
+	for _, target := range []string{"/alias/note.md", "/linked.md", "/__mado/fragment?path=alias/note.md", "/__mado/fragment?path=linked.md"} {
 		if rec := do(s, "GET", target); rec.Code != 200 {
 			t.Errorf("%s: got %d", target, rec.Code)
 		}

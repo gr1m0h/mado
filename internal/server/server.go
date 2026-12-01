@@ -1,4 +1,4 @@
-// Package server implements the mdv HTTP server: shell HTML, rendered
+// Package server implements the mado HTTP server: shell HTML, rendered
 // fragments, live-reload SSE, embedded assets and guarded static files.
 package server
 
@@ -12,8 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/gr1m0h/mdv/internal/assets"
-	"github.com/gr1m0h/mdv/internal/render"
+	"github.com/gr1m0h/mado/internal/assets"
+	"github.com/gr1m0h/mado/internal/render"
 )
 
 // allowedStaticExt is the allow-list of servable static file extensions
@@ -32,7 +32,7 @@ var staticContentType = map[string]string{
 	".css": "text/css; charset=utf-8",
 }
 
-// contentSecurityPolicy blocks every external resource: mdv promises that
+// contentSecurityPolicy blocks every external resource: mado promises that
 // viewing a document leaks nothing off the machine, and that includes the
 // browser fetching remote images referenced from the Markdown (spec §8.4).
 const contentSecurityPolicy = "default-src 'none'; script-src 'self'; " +
@@ -106,13 +106,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	path := r.URL.Path
 	switch {
-	case path == "/__mdv/fragment":
+	case path == "/__mado/fragment":
 		s.handleFragment(w, r)
-	case path == "/__mdv/events":
+	case path == "/__mado/events":
 		s.handleEvents(w, r)
-	case path == "/__mdv/custom.css":
+	case path == "/__mado/custom.css":
 		s.handleCustomCSS(w, r)
-	case strings.HasPrefix(path, "/__mdv/assets/"):
+	case strings.HasPrefix(path, "/__mado/assets/"):
 		s.handleAsset(w, r)
 	case path == "/":
 		s.handleIndex(w, r)
@@ -244,7 +244,7 @@ func (s *Server) handleFragment(w http.ResponseWriter, r *http.Request) {
 		*render.Result
 		Source string `json:"source"`
 	}{res, string(data)}); err != nil {
-		s.logger.Printf("mdv: encode fragment: %v", err)
+		s.logger.Printf("mado: encode fragment: %v", err)
 	}
 }
 
@@ -268,7 +268,7 @@ func (s *Server) handleCustomCSS(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleAsset(w http.ResponseWriter, r *http.Request) {
-	name := strings.TrimPrefix(r.URL.Path, "/__mdv/assets/")
+	name := strings.TrimPrefix(r.URL.Path, "/__mado/assets/")
 	ct := assets.ContentType(name)
 	if ct == "" {
 		http.Error(w, "not found", http.StatusNotFound)
@@ -281,8 +281,8 @@ func (s *Server) handleAsset(w http.ResponseWriter, r *http.Request) {
 	}
 	defer f.Close()
 	w.Header().Set("Content-Type", ct)
-	// First-party UI assets (mdv.js/css, chroma, favicon) must never be served
-	// stale: they change with every mdv upgrade, and a browser that keeps the
+	// First-party UI assets (mado.js/css, chroma, favicon) must never be served
+	// stale: they change with every mado upgrade, and a browser that keeps the
 	// old JS/CSS while the shell HTML is fresh renders new markup against old
 	// styles/scripts (e.g. a visible-but-dead sidebar toggle). The vendored
 	// mermaid bundle is large and effectively immutable, so it keeps a cache.
@@ -312,7 +312,7 @@ func (s *Server) serveShell(w http.ResponseWriter, rel string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Content-Security-Policy", contentSecurityPolicy)
 	if err := s.shellTmpl.Execute(w, data); err != nil {
-		s.logger.Printf("mdv: render shell: %v", err)
+		s.logger.Printf("mado: render shell: %v", err)
 	}
 }
 
@@ -322,31 +322,31 @@ const shellHTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.Title}}</title>
-<link rel="icon" href="/__mdv/assets/favicon.svg">
-<link rel="stylesheet" href="/__mdv/assets/mdv.css">
-<link rel="stylesheet" href="/__mdv/assets/chroma-light.css">
-<link rel="stylesheet" href="/__mdv/assets/chroma-dark.css">
-{{if .CustomCSS}}<link rel="stylesheet" href="/__mdv/custom.css">
+<link rel="icon" href="/__mado/assets/favicon.svg">
+<link rel="stylesheet" href="/__mado/assets/mado.css">
+<link rel="stylesheet" href="/__mado/assets/chroma-light.css">
+<link rel="stylesheet" href="/__mado/assets/chroma-dark.css">
+{{if .CustomCSS}}<link rel="stylesheet" href="/__mado/custom.css">
 {{end}}</head>
 <body data-path="{{.Path}}" data-theme="{{.Theme}}">
-<button class="mdv-toc-toggle hidden" id="toc-toggle" type="button" aria-label="Hide sidebar" title="Hide sidebar" aria-expanded="true">☰</button>
-<button class="mdv-source-toggle" id="source-toggle" type="button" aria-controls="doc source-panel" aria-pressed="false" aria-label="Show Markdown source" title="Show Markdown source" disabled>
+<button class="mado-toc-toggle hidden" id="toc-toggle" type="button" aria-label="Hide sidebar" title="Hide sidebar" aria-expanded="true">☰</button>
+<button class="mado-source-toggle" id="source-toggle" type="button" aria-controls="doc source-panel" aria-pressed="false" aria-label="Show Markdown source" title="Show Markdown source" disabled>
 <svg class="source-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/></svg>
 <svg class="preview-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
 </button>
-<button class="mdv-theme-toggle" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme"></button>
-<div class="mdv-shell" id="shell">
-<nav class="mdv-toc hidden" id="toc"></nav>
-<main class="mdv-main"><div class="markdown-body" id="doc"></div><div class="mdv-source-panel" id="source-panel" hidden>
-<button class="mdv-copy" id="source-copy" type="button" aria-label="Copy Markdown" title="Copy Markdown">
+<button class="mado-theme-toggle" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme"></button>
+<div class="mado-shell" id="shell">
+<nav class="mado-toc hidden" id="toc"></nav>
+<main class="mado-main"><div class="markdown-body" id="doc"></div><div class="mado-source-panel" id="source-panel" hidden>
+<button class="mado-copy" id="source-copy" type="button" aria-label="Copy Markdown" title="Copy Markdown">
 <svg class="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
 <svg class="copied-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
 </button>
-<pre class="mdv-source" id="source" aria-label="Markdown source" tabindex="0"></pre>
+<pre class="mado-source" id="source" aria-label="Markdown source" tabindex="0"></pre>
 </div></main>
 </div>
-<div class="mdv-status" id="status" role="status" aria-live="polite"></div>
-<script src="/__mdv/assets/mdv.js"></script>
+<div class="mado-status" id="status" role="status" aria-live="polite"></div>
+<script src="/__mado/assets/mado.js"></script>
 </body>
 </html>
 `

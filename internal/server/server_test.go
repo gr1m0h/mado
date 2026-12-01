@@ -61,9 +61,9 @@ func TestHTTPStatus(t *testing.T) {
 	}{
 		{"H-1 index", "GET", "/", 200},
 		{"H-2 shell", "GET", "/README.md", 200},
-		{"H-3 fragment", "GET", "/__mdv/fragment?path=README.md", 200},
-		{"H-4 asset", "GET", "/__mdv/assets/mermaid.min.js", 200},
-		{"H-5 unknown asset", "GET", "/__mdv/assets/evil.js", 404},
+		{"H-3 fragment", "GET", "/__mado/fragment?path=README.md", 200},
+		{"H-4 asset", "GET", "/__mado/assets/mermaid.min.js", 200},
+		{"H-5 unknown asset", "GET", "/__mado/assets/evil.js", 404},
 		{"H-6 missing md", "GET", "/nope.md", 404},
 		{"H-7 post", "POST", "/README.md", 405},
 		{"H-8 bad ext", "GET", "/secret.exe", 415},
@@ -88,11 +88,11 @@ func TestAssetCacheControl(t *testing.T) {
 	}{
 		// First-party UI assets must revalidate so an upgrade takes effect
 		// immediately instead of leaving stale JS/CSS behind for max-age.
-		{"js no-store", "/__mdv/assets/mdv.js", "no-store"},
-		{"css no-store", "/__mdv/assets/mdv.css", "no-store"},
-		{"chroma no-store", "/__mdv/assets/chroma-dark.css", "no-store"},
+		{"js no-store", "/__mado/assets/mado.js", "no-store"},
+		{"css no-store", "/__mado/assets/mado.css", "no-store"},
+		{"chroma no-store", "/__mado/assets/chroma-dark.css", "no-store"},
 		// The large vendored mermaid bundle is effectively immutable.
-		{"mermaid cached", "/__mdv/assets/mermaid.min.js", "public, max-age=3600"},
+		{"mermaid cached", "/__mado/assets/mermaid.min.js", "public, max-age=3600"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -109,7 +109,7 @@ func TestAssetCacheControl(t *testing.T) {
 
 func TestFragmentJSON(t *testing.T) {
 	srv, _ := newTestServer(t)
-	rec := do(srv, "GET", "/__mdv/fragment?path=README.md")
+	rec := do(srv, "GET", "/__mado/fragment?path=README.md")
 	if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
 		t.Errorf("content-type = %q", ct)
 	}
@@ -127,7 +127,7 @@ func TestFragmentJSON(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
 		t.Fatalf("invalid JSON: %v", err)
 	}
-	if res.Title != "mdv Functionality Check" {
+	if res.Title != "mado Functionality Check" {
 		t.Errorf("title = %q", res.Title)
 	}
 	if !res.HasMermaid {
@@ -143,7 +143,7 @@ func TestFragmentSource(t *testing.T) {
 	srv, root := newTestServer(t)
 	source := "# 原文\r\n\r\n<script>alert('test')</script>\n\t**bold** & <tag>\n"
 	mustWrite(t, filepath.Join(root, "source.md"), []byte(source))
-	rec := do(srv, "GET", "/__mdv/fragment?path=source.md")
+	rec := do(srv, "GET", "/__mado/fragment?path=source.md")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d", rec.Code)
 	}
@@ -158,7 +158,7 @@ func TestFragmentSource(t *testing.T) {
 	}
 	// A fresh fragment must also carry file edits used by live reload.
 	mustWrite(t, filepath.Join(root, "source.md"), []byte("updated\n"))
-	rec = do(srv, "GET", "/__mdv/fragment?path=source.md")
+	rec = do(srv, "GET", "/__mado/fragment?path=source.md")
 	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
 		t.Fatal(err)
 	}
@@ -204,19 +204,19 @@ func TestCSPBlocksExternalResources(t *testing.T) {
 func TestTraversalBlocked(t *testing.T) {
 	srv, _ := newTestServer(t)
 	targets := []string{
-		"/__mdv/fragment?path=../../../etc/passwd",
-		"/__mdv/fragment?path=%2e%2e%2f%2e%2e%2f%2e%2e%2fetc/passwd",
+		"/__mado/fragment?path=../../../etc/passwd",
+		"/__mado/fragment?path=%2e%2e%2f%2e%2e%2f%2e%2e%2fetc/passwd",
 		"/../../etc/passwd",
-		"/__mdv/assets/../../../etc/passwd",
+		"/__mado/assets/../../../etc/passwd",
 		// Double encoding: %252e decodes to the literal "%2e"; it must not be
 		// decoded a second time into a traversal.
 		"/%252e%252e/%252e%252e/etc/passwd",
-		"/__mdv/fragment?path=%252e%252e%252f%252e%252e%252fetc/passwd",
+		"/__mado/fragment?path=%252e%252e%252f%252e%252e%252fetc/passwd",
 		// Traversal that dips into an existing subdirectory first.
 		"/sub/../../../../etc/passwd",
-		"/__mdv/fragment?path=sub/../../../../etc/passwd",
+		"/__mado/fragment?path=sub/../../../../etc/passwd",
 		// Windows-style separators must not be treated as path separators.
-		"/__mdv/fragment?path=..%5c..%5c..%5cetc%5cpasswd",
+		"/__mado/fragment?path=..%5c..%5c..%5cetc%5cpasswd",
 		"/..%5c..%5cetc%5cpasswd",
 	}
 	for _, target := range targets {
@@ -263,7 +263,7 @@ func TestDirectorySymlinkEscape(t *testing.T) {
 	if err := os.Symlink(outside, filepath.Join(root, "linked")); err != nil {
 		t.Skipf("cannot symlink: %v", err)
 	}
-	for _, target := range []string{"/linked/secret.md", "/__mdv/fragment?path=linked/secret.md"} {
+	for _, target := range []string{"/linked/secret.md", "/__mado/fragment?path=linked/secret.md"} {
 		t.Run(target, func(t *testing.T) {
 			rec := do(srv, "GET", target)
 			if rec.Code != http.StatusForbidden {
@@ -296,7 +296,7 @@ func TestServedPagesAreSameOrigin(t *testing.T) {
 	}
 }
 
-// Custom CSS: when configured it is served at /__mdv/custom.css and linked
+// Custom CSS: when configured it is served at /__mado/custom.css and linked
 // from both the shell and the index; without it the route is 404.
 func TestCustomCSS(t *testing.T) {
 	tmp := t.TempDir()
@@ -305,12 +305,12 @@ func TestCustomCSS(t *testing.T) {
 		t.Fatalf("evalsymlinks: %v", err)
 	}
 	mustWrite(t, filepath.Join(real, "README.md"), []byte("# hi\n"))
-	cssPath := filepath.Join(real, ".mdv.css")
+	cssPath := filepath.Join(real, ".mado.css")
 	mustWrite(t, cssPath, []byte(".markdown-body{color:hotpink}"))
 
 	srv := New(Config{Root: real, Quiet: true, Theme: "auto", CustomCSS: cssPath, WatchMode: "poll"})
 
-	rec := do(srv, "GET", "/__mdv/custom.css")
+	rec := do(srv, "GET", "/__mado/custom.css")
 	if rec.Code != 200 {
 		t.Fatalf("custom.css = %d, want 200", rec.Code)
 	}
@@ -323,7 +323,7 @@ func TestCustomCSS(t *testing.T) {
 
 	for _, target := range []string{"/", "/README.md"} {
 		rec := do(srv, "GET", target)
-		if !strings.Contains(rec.Body.String(), `href="/__mdv/custom.css"`) {
+		if !strings.Contains(rec.Body.String(), `href="/__mado/custom.css"`) {
 			t.Errorf("%s does not link custom.css", target)
 		}
 	}
@@ -331,7 +331,7 @@ func TestCustomCSS(t *testing.T) {
 
 func TestCustomCSSAbsentIs404(t *testing.T) {
 	srv, _ := newTestServer(t)
-	rec := do(srv, "GET", "/__mdv/custom.css")
+	rec := do(srv, "GET", "/__mado/custom.css")
 	if rec.Code != 404 {
 		t.Errorf("custom.css without config = %d, want 404", rec.Code)
 	}

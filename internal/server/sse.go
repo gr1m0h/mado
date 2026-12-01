@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/gr1m0h/mdv/internal/watch"
+	"github.com/gr1m0h/mado/internal/watch"
 )
 
 const ssePingInterval = 25 * time.Second

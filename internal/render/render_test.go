@@ -47,9 +47,9 @@ func TestHeadingsHaveIDs(t *testing.T) {
 
 // R-2: Japanese heading id preserves non-ASCII.
 func TestJapaneseHeadingID(t *testing.T) {
-	res := render(t, "# mdv 動作確認\n")
-	if got := res.TOC[0].ID; got != "mdv-動作確認" {
-		t.Fatalf("want id %q, got %q", "mdv-動作確認", got)
+	res := render(t, "# mado 動作確認\n")
+	if got := res.TOC[0].ID; got != "mado-動作確認" {
+		t.Fatalf("want id %q, got %q", "mado-動作確認", got)
 	}
 }
 
@@ -201,8 +201,8 @@ func TestTOCReferencesExist(t *testing.T) {
 // R-14: document title comes from the first h1.
 func TestTitleFromH1(t *testing.T) {
 	res := renderSample(t)
-	if res.Title != "mdv Functionality Check" {
-		t.Errorf("want title %q, got %q", "mdv Functionality Check", res.Title)
+	if res.Title != "mado Functionality Check" {
+		t.Errorf("want title %q, got %q", "mado Functionality Check", res.Title)
 	}
 }
 

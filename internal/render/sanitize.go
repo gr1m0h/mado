@@ -12,7 +12,7 @@ var (
 	policy     *bluemonday.Policy
 )
 
-// sanitize applies the mdv HTML sanitization policy (spec §6.6).
+// sanitize applies the mado HTML sanitization policy (spec §6.6).
 func sanitize(htmlStr string) string {
 	policyOnce.Do(buildPolicy)
 	return policy.Sanitize(htmlStr)

@@ -8,8 +8,8 @@
 *.so
 *.dylib
 
-# mdv build output and release artifacts
-/mdv
+# Build output and release artifacts
+/mado
 /dist/
 
 # Test binary, built with `go test -c`

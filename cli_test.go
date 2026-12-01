@@ -32,8 +32,9 @@ func TestVersion(t *testing.T) {
 	if code != 0 {
 		t.Errorf("exit code = %d, want 0", code)
 	}
-	if !strings.Contains(stdout.String(), "mdv") {
-		t.Errorf("version not on stdout: %q", stdout.String())
+	want := "mado " + version + "\n"
+	if got := stdout.String(); got != want {
+		t.Errorf("version = %q, want %q", got, want)
 	}
 }
 
@@ -141,8 +142,8 @@ func TestResolveRoot(t *testing.T) {
 
 // --theme/-t and --css/-c parse and win over their env defaults.
 func TestParseThemeAndCSS(t *testing.T) {
-	t.Setenv("MDV_THEME", "dark")
-	t.Setenv("MDV_CSS", "")
+	t.Setenv("MADO_THEME", "dark")
+	t.Setenv("MADO_CSS", "")
 
 	var stderr bytes.Buffer
 	opts, _, _, err := parseArgs([]string{"-t", "light", "--css", "/tmp/x.css", "doc.md"}, &stderr)
@@ -162,7 +163,7 @@ func TestParseThemeAndCSS(t *testing.T) {
 
 // Env defaults apply when the flags are absent.
 func TestThemeEnvDefault(t *testing.T) {
-	t.Setenv("MDV_THEME", "dark")
+	t.Setenv("MADO_THEME", "dark")
 	var stderr bytes.Buffer
 	opts, _, _, err := parseArgs(nil, &stderr)
 	if err != nil {
@@ -177,14 +178,14 @@ func TestResolveCustomCSS(t *testing.T) {
 	root := t.TempDir()
 	real, _ := filepath.EvalSymlinks(root)
 
-	// None configured, no .mdv.css → "".
+	// None configured, no .mado.css → "".
 	var stderr bytes.Buffer
 	if got := resolveCustomCSS("", real, &stderr); got != "" {
 		t.Errorf("no css = %q, want empty", got)
 	}
 
-	// Auto-detect .mdv.css in root.
-	auto := filepath.Join(real, ".mdv.css")
+	// Auto-detect .mado.css in root.
+	auto := filepath.Join(real, ".mado.css")
 	if err := os.WriteFile(auto, []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}

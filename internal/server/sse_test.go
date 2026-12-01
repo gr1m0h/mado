@@ -31,7 +31,7 @@ func TestSSEReload(t *testing.T) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	req, _ := http.NewRequestWithContext(ctx, "GET", ts.URL+"/__mdv/events?path=doc.md", nil)
+	req, _ := http.NewRequestWithContext(ctx, "GET", ts.URL+"/__mado/events?path=doc.md", nil)
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)
@@ -93,7 +93,7 @@ func TestSSEClientDisconnect(t *testing.T) {
 	defer ts.Close()
 
 	ctx, cancel := context.WithCancel(context.Background())
-	req, _ := http.NewRequestWithContext(ctx, "GET", ts.URL+"/__mdv/events?path=doc.md", nil)
+	req, _ := http.NewRequestWithContext(ctx, "GET", ts.URL+"/__mado/events?path=doc.md", nil)
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)

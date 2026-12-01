@@ -9,7 +9,7 @@ import (
 )
 
 // Regression: the detached daemon child must inherit the rendering flags the
-// user passed, otherwise `mdv -d --theme dark` / `--css x.css` silently fall
+// user passed, otherwise `mado -d --theme dark` / `--css x.css` silently fall
 // back to auto/no-css because the re-exec dropped them.
 func TestDaemonChildArgsForwardsRenderingFlags(t *testing.T) {
 	tests := []struct {

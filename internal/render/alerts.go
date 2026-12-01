@@ -31,7 +31,7 @@ var alertKinds = map[string]alertMeta{
 
 // alertAttrKey is the private AST attribute used to carry the alert kind from
 // the transformer to the renderer.
-const alertAttrKey = "mdvAlertKind"
+const alertAttrKey = "madoAlertKind"
 
 // alertTransformer rewrites blockquotes that begin with a GitHub alert marker.
 type alertTransformer struct{}

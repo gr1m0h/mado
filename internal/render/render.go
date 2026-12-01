@@ -29,7 +29,7 @@ type Renderer struct {
 	html   ghtml.Renderer
 }
 
-// New constructs a Renderer with the mdv goldmark configuration (spec §6.1).
+// New constructs a Renderer with the mado goldmark configuration (spec §6.1).
 func New() *Renderer {
 	p := parser.New(
 		parser.WithExtensions(extension.GFMParser, extension.FootnoteParser,

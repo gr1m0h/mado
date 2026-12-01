@@ -1,6 +1,6 @@
 # Third-Party Licenses
 
-mdv is distributed as a statically linked binary that embeds the Go modules and
+mado is distributed as a statically linked binary that embeds the Go modules and
 browser assets listed below. Their license texts are reproduced in full as
 required by their respective licenses.
 
@@ -12,7 +12,7 @@ required by their respective licenses.
 - `chroma-light.css` / `chroma-dark.css` — generated from
   [chroma](https://github.com/alecthomas/chroma) styles (`github`,
   `github-dark`), MIT (see chroma below).
-- `mdv.css` / `mdv.js` / `favicon.svg` — part of mdv, under the project `LICENSE`.
+- `mado.css` / `mado.js` / `favicon.svg` — part of mado, under the project `LICENSE`.
 
 The mermaid MIT license text is included in the mermaid bundle's repository; a
 copy is written to `internal/assets/static/mermaid.LICENSE` by the vendoring

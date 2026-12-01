@@ -1,4 +1,4 @@
-// Command mdv renders a Markdown file (or directory) in the browser from the
+// Command mado renders a Markdown file (or directory) in the browser from the
 // CLI, serving everything locally with no external network access.
 package main
 
@@ -13,13 +13,14 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"syscall"
 	"time"
 
-	"github.com/gr1m0h/mdv/internal/browser"
-	"github.com/gr1m0h/mdv/internal/server"
+	"github.com/gr1m0h/mado/internal/browser"
+	"github.com/gr1m0h/mado/internal/server"
 )
 
 // version is overridden at build time via -ldflags "-X main.version=...".
@@ -65,7 +66,7 @@ func run(args []string, stdout, stderr io.Writer, sig <-chan os.Signal) int {
 
 	opts, showHelp, showVersion, err := parseArgs(args, stderr)
 	if err != nil {
-		fmt.Fprintf(stderr, "mdv: %v\n", err)
+		fmt.Fprintf(stderr, "mado: %v\n", err)
 		return 1
 	}
 	if showHelp {
@@ -73,7 +74,12 @@ func run(args []string, stdout, stderr io.Writer, sig <-chan os.Signal) int {
 		return 0
 	}
 	if showVersion {
-		fmt.Fprintf(stdout, "mdv %s\n", version)
+		currentVersion := version
+		if info, ok := debug.ReadBuildInfo(); currentVersion == "dev" && ok && strings.HasPrefix(info.Main.Version, "v") {
+			// go install module@version records the module version in the binary.
+			currentVersion = info.Main.Version
+		}
+		fmt.Fprintf(stdout, "mado %s\n", currentVersion)
 		return 0
 	}
 
@@ -81,13 +87,13 @@ func run(args []string, stdout, stderr io.Writer, sig <-chan os.Signal) int {
 
 	root, openPath, err := resolveRoot(opts.path)
 	if err != nil {
-		fmt.Fprintf(stderr, "mdv: %v\n", err)
+		fmt.Fprintf(stderr, "mado: %v\n", err)
 		return 1
 	}
 
 	if opts.host == "0.0.0.0" {
-		fmt.Fprintf(stderr, "mdv: WARNING: listening on 0.0.0.0 — このマシンのネットワーク上の全員が\n")
-		fmt.Fprintf(stderr, "mdv: WARNING: %s 以下を閲覧できます\n", root)
+		fmt.Fprintf(stderr, "mado: WARNING: listening on 0.0.0.0 — このマシンのネットワーク上の全員が\n")
+		fmt.Fprintf(stderr, "mado: WARNING: %s 以下を閲覧できます\n", root)
 	}
 
 	if opts.daemon {
@@ -100,7 +106,7 @@ func run(args []string, stdout, stderr io.Writer, sig <-chan os.Signal) int {
 	var port int
 	if inherited, ok, ierr := inheritedListener(); ok {
 		if ierr != nil {
-			fmt.Fprintf(stderr, "mdv: %v\n", ierr)
+			fmt.Fprintf(stderr, "mado: %v\n", ierr)
 			return 1
 		}
 		ln = inherited
@@ -108,7 +114,7 @@ func run(args []string, stdout, stderr io.Writer, sig <-chan os.Signal) int {
 	} else {
 		l, p, lerr := listen(opts.host, opts.port)
 		if lerr != nil {
-			fmt.Fprintf(stderr, "mdv: %v\n", lerr)
+			fmt.Fprintf(stderr, "mado: %v\n", lerr)
 			return 1
 		}
 		ln, port = l, p
@@ -138,8 +144,8 @@ func run(args []string, stdout, stderr io.Writer, sig <-chan os.Signal) int {
 	cleanup := registerDaemonInstance(root, opts.host, port, url)
 	defer cleanup()
 
-	fmt.Fprintf(stderr, "mdv: serving %s\n", root)
-	fmt.Fprintf(stderr, "mdv: %s  (Ctrl-C to stop)\n", url)
+	fmt.Fprintf(stderr, "mado: serving %s\n", root)
+	fmt.Fprintf(stderr, "mado: %s  (Ctrl-C to stop)\n", url)
 
 	serveErr := make(chan error, 1)
 	go func() {
@@ -150,13 +156,13 @@ func run(args []string, stdout, stderr io.Writer, sig <-chan os.Signal) int {
 
 	if !opts.noOpen {
 		if err := browser.Open(url); err != nil {
-			logger.Printf("mdv: could not open browser: %v", err)
+			logger.Printf("mado: could not open browser: %v", err)
 		}
 	}
 
 	select {
 	case err := <-serveErr:
-		fmt.Fprintf(stderr, "mdv: %v\n", err)
+		fmt.Fprintf(stderr, "mado: %v\n", err)
 		return 1
 	case <-sig:
 		ctx, cancel := context.WithTimeout(context.Background(), shutdownWait)
@@ -198,22 +204,22 @@ func resolveRoot(path string) (root, openPath string, err error) {
 }
 
 // defaultCustomCSS is the conventional custom stylesheet auto-loaded from the
-// served root when neither --css nor MDV_CSS is set.
-const defaultCustomCSS = ".mdv.css"
+// served root when neither --css nor MADO_CSS is set.
+const defaultCustomCSS = ".mado.css"
 
 // resolveCustomCSS picks the custom stylesheet to serve. An explicit --css /
-// MDV_CSS wins (warning if it is missing); otherwise .mdv.css in the root is
+// MADO_CSS wins (warning if it is missing); otherwise .mado.css in the root is
 // auto-loaded when present. It returns the absolute path, or "" for none.
 func resolveCustomCSS(explicit, root string, stderr io.Writer) string {
 	if explicit != "" {
 		abs, err := filepath.Abs(explicit)
 		if err != nil {
-			fmt.Fprintf(stderr, "mdv: WARNING: --css %s: %v\n", explicit, err)
+			fmt.Fprintf(stderr, "mado: WARNING: --css %s: %v\n", explicit, err)
 			return ""
 		}
 		fi, err := os.Stat(abs)
 		if err != nil || fi.IsDir() {
-			fmt.Fprintf(stderr, "mdv: WARNING: custom CSS not found: %s\n", explicit)
+			fmt.Fprintf(stderr, "mado: WARNING: custom CSS not found: %s\n", explicit)
 			return ""
 		}
 		return abs

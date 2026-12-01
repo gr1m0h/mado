@@ -7,10 +7,10 @@ MERMAID_SPEC = "11"
 STATIC = "internal/assets/static"
 
 [tasks.build]
-description = "Build the mdv binary"
+description = "Build the mado binary"
 run = '''
 VERSION=$(git describe --tags --always --dirty 2>/dev/null || echo dev)
-go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o mdv .
+go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o mado .
 '''
 
 [tasks.test]

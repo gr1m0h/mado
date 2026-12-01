@@ -17,7 +17,7 @@ func TestHiddenPaths(t *testing.T) {
 	}
 	mustWrite(t, filepath.Join(root, ".docker", "config.json"), []byte(`{"secret":"synthetic"}`))
 	mustWrite(t, filepath.Join(root, ".hidden.md"), []byte("# hidden"))
-	paths := []string{"/.docker/config.json", "/%2edocker/config.json", "/.hidden.md", "/__mdv/fragment?path=.hidden.md", "/__mdv/events?path=.hidden.md"}
+	paths := []string{"/.docker/config.json", "/%2edocker/config.json", "/.hidden.md", "/__mado/fragment?path=.hidden.md", "/__mado/events?path=.hidden.md"}
 	if runtime.GOOS != "windows" {
 		if err := os.Symlink(filepath.Join(root, ".docker"), filepath.Join(root, "alias")); err != nil {
 			t.Fatal(err)
@@ -25,7 +25,7 @@ func TestHiddenPaths(t *testing.T) {
 		if err := os.Symlink(filepath.Join(root, ".hidden.md"), filepath.Join(root, "visible.md")); err != nil {
 			t.Fatal(err)
 		}
-		paths = append(paths, "/alias/config.json", "/visible.md", "/__mdv/fragment?path=visible.md")
+		paths = append(paths, "/alias/config.json", "/visible.md", "/__mado/fragment?path=visible.md")
 	}
 	for _, path := range paths {
 		ctx, cancel := context.WithCancel(context.Background())

@@ -1,4 +1,4 @@
-// mdv browser runtime: resolve theme, fetch the rendered fragment, swap it into
+// mado browser runtime: resolve theme, fetch the rendered fragment, swap it into
 // the DOM, (re)build the TOC, run Mermaid, and live-reload over SSE.
 // All behavior lives here because the CSP forbids inline scripts.
 (function () {
@@ -27,8 +27,8 @@
 
   // ---- theme ----
   // Precedence: an explicit in-browser choice (localStorage) wins over the
-  // server default (MDV_THEME / --theme); "auto" falls back to the OS setting.
-  var THEME_KEY = "mdv-theme";
+  // server default (MADO_THEME / --theme); "auto" falls back to the OS setting.
+  var THEME_KEY = "mado-theme";
 
   function storedTheme() {
     try {
@@ -161,7 +161,7 @@
       var code = pre.querySelector("code");
       if (!code) return;
       var panel = document.createElement("div");
-      panel.className = "mdv-code-panel";
+      panel.className = "mado-code-panel";
       var button = copyEl.cloneNode(true);
       button.removeAttribute("id");
       button.classList.remove("copied");
@@ -187,7 +187,7 @@
   // ---- sidebar (TOC) collapse ----
   // The collapsed choice is remembered per-browser; the toggle button only
   // appears when the current document actually has a TOC to hide.
-  var TOC_COLLAPSE_KEY = "mdv-toc-collapsed";
+  var TOC_COLLAPSE_KEY = "mado-toc-collapsed";
 
   function storedCollapsed() {
     try {
@@ -270,7 +270,7 @@
       return;
     }
     var s = document.createElement("script");
-    s.src = "/__mdv/assets/mermaid.min.js";
+    s.src = "/__mado/assets/mermaid.min.js";
     s.onload = function () {
       mermaidLoaded = true;
       cb();
@@ -284,7 +284,7 @@
   // ---- fragment load ----
   function load(preserveScroll) {
     var y = preserveScroll ? window.scrollY : 0;
-    fetch("/__mdv/fragment?path=" + encodeURIComponent(docPath), {
+    fetch("/__mado/fragment?path=" + encodeURIComponent(docPath), {
       cache: "no-store",
     })
       .then(function (r) {
@@ -313,7 +313,7 @@
   // ---- live reload (SSE) ----
   function connect() {
     var es = new EventSource(
-      "/__mdv/events?path=" + encodeURIComponent(docPath)
+      "/__mado/events?path=" + encodeURIComponent(docPath)
     );
     es.onmessage = function (ev) {
       if (ev.data === "reload") {

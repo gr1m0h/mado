@@ -12,17 +12,17 @@ import (
 	"time"
 )
 
-// End-to-end: `mdv -d` starts a detached server that keeps running after the
-// launcher returns, `mdv ls` reports it, and `mdv stop` terminates it.
+// End-to-end: `mado -d` starts a detached server that keeps running after the
+// launcher returns, `mado ls` reports it, and `mado stop` terminates it.
 func TestDaemonStartLsStop(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds a binary; skipped in -short")
 	}
 
 	dir := t.TempDir()
-	bin := filepath.Join(dir, "mdv")
+	bin := filepath.Join(dir, "mado")
 	if out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput(); err != nil {
-		t.Fatalf("build mdv: %v\n%s", err, out)
+		t.Fatalf("build mado: %v\n%s", err, out)
 	}
 
 	docDir := t.TempDir()
@@ -30,7 +30,7 @@ func TestDaemonStartLsStop(t *testing.T) {
 		t.Fatal(err)
 	}
 	stateDir := t.TempDir()
-	env := append(os.Environ(), "MDV_STATE_DIR="+stateDir)
+	env := append(os.Environ(), "MADO_STATE_DIR="+stateDir)
 
 	run := func(args ...string) (string, error) {
 		cmd := exec.Command(bin, args...)
@@ -42,7 +42,7 @@ func TestDaemonStartLsStop(t *testing.T) {
 	// Start in the background.
 	out, err := run("-d", "--no-open", docDir)
 	if err != nil {
-		t.Fatalf("mdv -d failed: %v\n%s", err, out)
+		t.Fatalf("mado -d failed: %v\n%s", err, out)
 	}
 	url := regexp.MustCompile(`http://[^\s]+`).FindString(out)
 	port := regexp.MustCompile(`--port (\d+)`).FindStringSubmatch(out)
@@ -84,12 +84,12 @@ func TestDaemonMultiple(t *testing.T) {
 	}
 
 	dir := t.TempDir()
-	bin := filepath.Join(dir, "mdv")
+	bin := filepath.Join(dir, "mado")
 	if out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput(); err != nil {
-		t.Fatalf("build mdv: %v\n%s", err, out)
+		t.Fatalf("build mado: %v\n%s", err, out)
 	}
 	stateDir := t.TempDir()
-	env := append(os.Environ(), "MDV_STATE_DIR="+stateDir)
+	env := append(os.Environ(), "MADO_STATE_DIR="+stateDir)
 	run := func(args ...string) (string, error) {
 		cmd := exec.Command(bin, args...)
 		cmd.Env = env

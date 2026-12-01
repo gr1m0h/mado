@@ -9,10 +9,10 @@ import (
 	"strings"
 )
 
-// Open launches url in a browser. If MDV_BROWSER is set it takes precedence.
+// Open launches url in a browser. If MADO_BROWSER is set it takes precedence.
 // Any error is returned but callers are expected to continue regardless.
 func Open(url string) error {
-	if custom := os.Getenv("MDV_BROWSER"); custom != "" {
+	if custom := os.Getenv("MADO_BROWSER"); custom != "" {
 		fields := strings.Fields(custom)
 		args := append(fields[1:], url)
 		return exec.Command(fields[0], args...).Start()
