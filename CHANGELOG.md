@@ -1,5 +1,13 @@
 # Changelog
 
+## [v1.0.1](https://github.com/gr1m0h/mado/compare/v1.0.0...v1.0.1) - 2026-12-03
+
+- chore(renovate): adopt the shared OSS preset by @gr1m0h in https://github.com/gr1m0h/mado/pull/53
+- chore: sync shared OSS settings by @gr1m0h-baseline[bot] in https://github.com/gr1m0h/mado/pull/56
+- chore(deps): update gr1m0h/.github action to v1.1.13 by @renovate[bot] in https://github.com/gr1m0h/mado/pull/57
+- chore: sync shared OSS settings by @gr1m0h-baseline[bot] in https://github.com/gr1m0h/mado/pull/58
+- ci: attest release archives and checksums by @gr1m0h in https://github.com/gr1m0h/mado/pull/60
+
 ## [v1.0.0](https://github.com/gr1m0h/mdv/compare/v0.1.10...v1.0.0) - 2026-12-01
 
 - fix(deps): update module github.com/alecthomas/chroma/v3 to v3.0.0-alpha.6 by @renovate[bot] in https://github.com/gr1m0h/mdv/pull/47
