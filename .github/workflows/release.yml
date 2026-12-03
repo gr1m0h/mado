@@ -32,5 +32,9 @@ jobs:
     needs: tagpr
     if: needs.tagpr.outputs.tag != ''
     uses: ./.github/workflows/release-artifacts.yml
+    permissions:
+      attestations: write
+      contents: write
+      id-token: write
     with:
       tag: ${{ needs.tagpr.outputs.tag }}
