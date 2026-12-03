@@ -7,7 +7,7 @@ name: release
 # does NOT parse commit messages, so squash-merge subjects that aren't
 # Conventional Commits no longer silently skip a release.
 #
-# goreleaser runs in the SAME job, gated on the tag tagpr just created: a tag
+# goreleaser runs in the same run, gated on the tag tagpr just created: a tag
 # pushed with the default GITHUB_TOKEN does NOT trigger a separate tag-triggered
 # workflow (GitHub's recursion guard), so co-locating goreleaser here is what
 # makes the release artifacts build. goreleaser uses `release.mode: append` to
@@ -22,42 +22,15 @@ permissions:
   issues: read
 
 jobs:
+  tagpr:
+    uses: gr1m0h/.github/.github/workflows/tagpr.yml@551392ccb85f6511787ef6f7083940313568a857 # v1.1.14
+    permissions:
+      contents: write
+      pull-requests: write
+
   release:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: tagpr
-        id: tagpr
-        uses: Songmu/tagpr@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - uses: jdx/mise-action@v5
-        if: steps.tagpr.outputs.tag
-        with:
-          experimental: true
-
-      - name: vendor mermaid bundle
-        if: steps.tagpr.outputs.tag
-        run: |
-          mise run vendor-mermaid
-          # The committed mermaid assets are stubs; vendoring replaces them,
-          # which dirties the tree. Hide the change so goreleaser's clean-state
-          # check passes while the real bundle is embedded into the build.
-          git update-index --assume-unchanged \
-            internal/assets/static/mermaid.min.js \
-            internal/assets/static/mermaid.version \
-            internal/assets/static/mermaid.LICENSE
-
-      - name: goreleaser
-        if: steps.tagpr.outputs.tag
-        uses: goreleaser/goreleaser-action@v7
-        with:
-          version: "~> v2"
-          args: release --clean
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    needs: tagpr
+    if: needs.tagpr.outputs.tag != ''
+    uses: ./.github/workflows/release-artifacts.yml
+    with:
+      tag: ${{ needs.tagpr.outputs.tag }}
