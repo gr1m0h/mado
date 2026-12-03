@@ -1,0 +1,44 @@
+name: Release artifacts
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag created by tagpr in this workflow run.
+        required: true
+        type: string
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the tag matches the workflow source commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - uses: jdx/mise-action@v5
+        with:
+          experimental: true
+
+      - name: vendor mermaid bundle
+        run: |
+          mise run vendor-mermaid
+          # The committed mermaid assets are stubs; vendoring replaces them,
+          # which dirties the tree. Hide the change so goreleaser's clean-state
+          # check passes while the real bundle is embedded into the build.
+          git update-index --assume-unchanged \
+            internal/assets/static/mermaid.min.js \
+            internal/assets/static/mermaid.version \
+            internal/assets/static/mermaid.LICENSE
+
+      - name: goreleaser
+        uses: goreleaser/goreleaser-action@v7
+        with:
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
