@@ -20,7 +20,7 @@ jobs:
         with:
           enable-html-report: 'false'
           enable-attestation-artifact: 'false'
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: refs/tags/${{ inputs.tag }}
           fetch-depth: 0
@@ -28,7 +28,7 @@ jobs:
       - name: Verify the tag matches the workflow source commit
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
-      - uses: jdx/mise-action@v5
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
         with:
           experimental: true
 
@@ -44,7 +44,7 @@ jobs:
             internal/assets/static/mermaid.LICENSE
 
       - name: goreleaser
-        uses: goreleaser/goreleaser-action@v7
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
         with:
           version: "~> v2"
           args: release --clean
