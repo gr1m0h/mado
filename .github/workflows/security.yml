@@ -7,25 +7,25 @@ permissions:
 
 jobs:
   govulncheck:
-    uses: gr1m0h/.github/.github/workflows/govulncheck.yml@551392ccb85f6511787ef6f7083940313568a857 # v1.1.14
+    uses: gr1m0h/.github/.github/workflows/govulncheck.yml@09fe4ecc80b444da84cf05cac10239db63fcf10f # v1.1.15
   osv-scan:
-    uses: gr1m0h/.github/.github/workflows/osv-scanner.yml@551392ccb85f6511787ef6f7083940313568a857 # v1.1.14
+    uses: gr1m0h/.github/.github/workflows/osv-scanner.yml@09fe4ecc80b444da84cf05cac10239db63fcf10f # v1.1.15
     permissions:
       contents: read
       security-events: write
   gitleaks:
-    uses: gr1m0h/.github/.github/workflows/gitleaks.yml@551392ccb85f6511787ef6f7083940313568a857 # v1.1.14
+    uses: gr1m0h/.github/.github/workflows/gitleaks.yml@09fe4ecc80b444da84cf05cac10239db63fcf10f # v1.1.15
     permissions:
       contents: read
       pull-requests: read
   dependency-review:
     if: github.event_name == 'pull_request' && github.event.repository.private == false
-    uses: gr1m0h/.github/.github/workflows/dependency-review.yml@551392ccb85f6511787ef6f7083940313568a857 # v1.1.14
+    uses: gr1m0h/.github/.github/workflows/dependency-review.yml@09fe4ecc80b444da84cf05cac10239db63fcf10f # v1.1.15
     permissions:
       contents: read
       pull-requests: read
   codeql:
-    uses: gr1m0h/.github/.github/workflows/codeql-go.yml@551392ccb85f6511787ef6f7083940313568a857 # v1.1.14
+    uses: gr1m0h/.github/.github/workflows/codeql-go.yml@09fe4ecc80b444da84cf05cac10239db63fcf10f # v1.1.15
     permissions:
       contents: read
       security-events: write
