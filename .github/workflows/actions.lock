@@ -10,6 +10,7 @@ workflows:
         - 'goreleaser/goreleaser-action@v7'
         - 'jdx/mise-action@v5'
     '.github/workflows/release.yml': []
+    '.github/workflows/scorecard.yml': []
     '.github/workflows/security.yml': []
 dependencies:
     'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6':
