@@ -7,26 +7,20 @@ name: release
 # does NOT parse commit messages, so squash-merge subjects that aren't
 # Conventional Commits no longer silently skip a release.
 #
-# goreleaser runs in the same run, gated on the tag tagpr just created: a tag
-# pushed with the default GITHUB_TOKEN does NOT trigger a separate tag-triggered
-# workflow (GitHub's recursion guard), so co-locating goreleaser here is what
-# makes the release artifacts build. goreleaser uses `release.mode: append` to
-# upload artifacts into the release tagpr already created for the tag.
+# GoReleaser uploads assets to the Tagpr draft. The release workflow
+# publishes the draft after generating attestations for the assets.
 on:
   push:
     branches: [main]
 
 permissions:
-  contents: write
-  pull-requests: write
-  issues: read
+  contents: read
 
 jobs:
   tagpr:
-    uses: gr1m0h/.github/.github/workflows/tagpr.yml@09fe4ecc80b444da84cf05cac10239db63fcf10f # v1.1.15
-    permissions:
-      contents: write
-      pull-requests: write
+    uses: gr1m0h/.github/.github/workflows/tagpr-app.yml@e9776e6eb2a17c7247e14989266e90e1de51dc2e # v1.1.20
+    secrets:
+      TAGPR_APP_PRIVATE_KEY: ${{ secrets.TAGPR_APP_PRIVATE_KEY }}
 
   release:
     needs: tagpr

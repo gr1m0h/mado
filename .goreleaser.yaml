@@ -41,7 +41,7 @@ changelog:
       - '^chore:'
 
 release:
-  # tagpr creates the GitHub Release when the release PR is merged; goreleaser
-  # then uploads its artifacts into that existing release instead of failing on
-  # a duplicate.
-  mode: append
+  # Keep the Tagpr draft unpublished until the archives are attested.
+  draft: true
+  use_existing_draft: true
+  replace_existing_artifacts: true
