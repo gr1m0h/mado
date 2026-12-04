@@ -1,5 +1,15 @@
 # Changelog
 
+## [v1.0.2](https://github.com/gr1m0h/mado/compare/v1.0.1...v1.0.2) - 2026-12-04
+
+- chore(deps): update gr1m0h/.github action to v1.1.14 by @renovate[bot] in https://github.com/gr1m0h/mado/pull/59
+- chore: sync shared OSS settings by @gr1m0h-baseline[bot] in https://github.com/gr1m0h/mado/pull/62
+- chore: sync shared OSS settings by @gr1m0h-baseline[bot] in https://github.com/gr1m0h/mado/pull/63
+- ci: use the release App for Tagpr by @gr1m0h in https://github.com/gr1m0h/mado/pull/65
+- chore: sync shared OSS settings by @gr1m0h-baseline[bot] in https://github.com/gr1m0h/mado/pull/66
+- fix: attest release assets before publishing by @gr1m0h in https://github.com/gr1m0h/mado/pull/67
+- chore(deps): update gr1m0h/.github action to v1.1.15 by @renovate[bot] in https://github.com/gr1m0h/mado/pull/64
+
 ## [v1.0.1](https://github.com/gr1m0h/mado/compare/v1.0.0...v1.0.1) - 2026-12-03
 
 - chore(renovate): adopt the shared OSS preset by @gr1m0h in https://github.com/gr1m0h/mado/pull/53
