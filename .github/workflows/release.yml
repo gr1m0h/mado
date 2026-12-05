@@ -7,8 +7,9 @@ name: release
 # does NOT parse commit messages, so squash-merge subjects that aren't
 # Conventional Commits no longer silently skip a release.
 #
-# GoReleaser uploads assets to the Tagpr draft. The release workflow
-# publishes the draft after generating attestations for the assets.
+# The build job creates and attests the archives. After approval in the
+# publish environment, the publish job verifies and uploads the assets
+# before publishing the Tagpr draft.
 on:
   push:
     branches: [main]
@@ -18,7 +19,7 @@ permissions:
 
 jobs:
   tagpr:
-    uses: gr1m0h/.github/.github/workflows/tagpr-app.yml@e9776e6eb2a17c7247e14989266e90e1de51dc2e # v1.1.20
+    uses: gr1m0h/.github/.github/workflows/tagpr-app.yml@99253f73c48e6c3c4bcafe98ae297b472224268d # v1.1.22
     secrets:
       TAGPR_APP_PRIVATE_KEY: ${{ secrets.TAGPR_APP_PRIVATE_KEY }}
 

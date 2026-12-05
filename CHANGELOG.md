@@ -1,5 +1,9 @@
 # Changelog
 
+## [v1.0.3](https://github.com/gr1m0h/mado/compare/v1.0.2...v1.0.3) - 2026-12-04
+
+- chore(deps): update gr1m0h/.github action to v1.1.22 by @renovate[bot] in https://github.com/gr1m0h/mado/pull/68
+
 ## [v1.0.2](https://github.com/gr1m0h/mado/compare/v1.0.1...v1.0.2) - 2026-12-04
 
 - chore(deps): update gr1m0h/.github action to v1.1.14 by @renovate[bot] in https://github.com/gr1m0h/mado/pull/59
