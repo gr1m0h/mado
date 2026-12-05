@@ -1,5 +1,9 @@
 # Changelog
 
+## [v1.0.5](https://github.com/gr1m0h/mado/compare/v1.0.4...v1.0.5) - 2026-12-05
+
+- fix(deps): update module github.com/yuin/goldmark-highlighting/v3 to v3.1.2 by @renovate[bot] in https://github.com/gr1m0h/mado/pull/73
+
 ## [v1.0.4](https://github.com/gr1m0h/mado/compare/v1.0.3...v1.0.4) - 2026-12-05
 
 - ci: require approval before publishing mado releases by @gr1m0h in https://github.com/gr1m0h/mado/pull/70
