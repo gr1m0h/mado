@@ -1,5 +1,10 @@
 # Changelog
 
+## [v1.0.4](https://github.com/gr1m0h/mado/compare/v1.0.3...v1.0.4) - 2026-12-05
+
+- ci: require approval before publishing mado releases by @gr1m0h in https://github.com/gr1m0h/mado/pull/70
+- docs(ci): describe the mado release approval flow by @gr1m0h in https://github.com/gr1m0h/mado/pull/71
+
 ## [v1.0.3](https://github.com/gr1m0h/mado/compare/v1.0.2...v1.0.3) - 2026-12-04
 
 - chore(deps): update gr1m0h/.github action to v1.1.22 by @renovate[bot] in https://github.com/gr1m0h/mado/pull/68
