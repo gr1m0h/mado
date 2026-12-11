@@ -1,0 +1,27 @@
+name: browser-e2e
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  deterministic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+      - run: mise run build
+      - run: mise run test
+      - name: Install Node
+        run: mise exec node@24.21.0 -- node --version
+      - name: Bootstrap lockfile for draft verification
+        working-directory: tests/e2e
+        run: |
+          if [ ! -f package-lock.json ]; then
+            mise exec node@24.21.0 -- npm install --package-lock-only
+            cat package-lock.json
+          fi
+          mise exec node@24.21.0 -- npm ci
+      - name: Deterministic browser tests
+        working-directory: tests/e2e
+        run: mise exec node@24.21.0 -- npm test

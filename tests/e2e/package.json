@@ -1,0 +1,16 @@
+{
+  "name": "mado-e2e",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.22.3 || >=24.8.0"
+  },
+  "scripts": {
+    "test": "node run.mjs tests/mado.e2e.ts",
+    "test:ai": "node run.mjs tests/mado.ai.e2e.ts"
+  },
+  "devDependencies": {
+    "e2e": "0.25.0",
+    "@e2e-dev/web": "0.17.0"
+  }
+}
